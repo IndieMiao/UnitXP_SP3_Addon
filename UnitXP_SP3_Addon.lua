@@ -303,6 +303,41 @@ local function UnitXP_SP3_combatTextSP3_nameplateHeight(size)
     return UnitXP_SP3_Addon["combatTextSP3_nameplateHeight"];
 end
 
+-- WoW-style crit pop scale, in percent of the normal crit size (e.g. 250 = 2.5x)
+local function UnitXP_SP3_combatTextSP3_critScale(subcmd, key, percent, default)
+    local test, result, scene_isEnabled = pcall(UnitXP, "combatTextSP3", subcmd, percent);
+
+    if not test then
+        if not skipUpdateMessage then
+            skipUpdateMessage = true;
+            UnitXP_SP3_Print(
+                "UnitXP_SP3.dll failed to execute \"combatTextSP3 " .. subcmd .. "\". You might need to update UnitXP_SP3.dll to support this method.");
+        end
+        return UnitXP_SP3_Addon[key];
+    end
+
+    if type(result) ~= "number" then
+        result = default;
+        UnitXP_SP3_Print(
+            "UnitXP_SP3.dll failed to execute \"combatTextSP3 " .. subcmd .. "\". You might need to update UnitXP_SP3.dll to support this method.");
+    end
+
+    if type(scene_isEnabled) == "boolean" and scene_isEnabled == false then
+        UnitXP_SP3_combatTextSP3_debugText();
+    end
+
+    UnitXP_SP3_Addon[key] = result;
+    return UnitXP_SP3_Addon[key];
+end
+
+local function UnitXP_SP3_combatTextSP3_critPeakScale(percent)
+    return UnitXP_SP3_combatTextSP3_critScale("setCritPeakScale", "combatTextSP3_critPeakScale", percent, 250);
+end
+
+local function UnitXP_SP3_combatTextSP3_critEndScale(percent)
+    return UnitXP_SP3_combatTextSP3_critScale("setCritEndScale", "combatTextSP3_critEndScale", percent, 130);
+end
+
 local function UnitXP_SP3_setPrioritizeTargetNameplate(enable)
     local test, result = pcall(UnitXP, "prioritizeTargetNameplate", enable);
 
@@ -536,6 +571,10 @@ local function UnitXP_SP3_reloadConfig()
         xpsp3_fontString_combatTextSP3_fontSize:Show();
         xpsp3_fontString_combatTextSP3_nameplateHeight:Show();
         xpsp3_fontString_combatTextSP3_fontName:Show();
+        xpsp3_editBox_combatTextSP3_critPeakScale:Show();
+        xpsp3_editBox_combatTextSP3_critEndScale:Show();
+        xpsp3_fontString_combatTextSP3_critPeakScale:Show();
+        xpsp3_fontString_combatTextSP3_critEndScale:Show();
 
         UnitXP_SP3_combatTextSP3_fontSize(UnitXP_SP3_Addon["combatTextSP3_fontSize"]);
         xpsp3_editBox_combatTextSP3_fontSize:SetNumber(UnitXP_SP3_Addon["combatTextSP3_fontSize"]);
@@ -545,6 +584,12 @@ local function UnitXP_SP3_reloadConfig()
 
         UnitXP_SP3_combatTextSP3_fontName(UnitXP_SP3_Addon["combatTextSP3_fontName"]);
         xpsp3_editBox_combatTextSP3_fontName:SetText(UnitXP_SP3_Addon["combatTextSP3_fontName"]);
+
+        UnitXP_SP3_combatTextSP3_critPeakScale(UnitXP_SP3_Addon["combatTextSP3_critPeakScale"]);
+        xpsp3_editBox_combatTextSP3_critPeakScale:SetNumber(UnitXP_SP3_Addon["combatTextSP3_critPeakScale"]);
+
+        UnitXP_SP3_combatTextSP3_critEndScale(UnitXP_SP3_Addon["combatTextSP3_critEndScale"]);
+        xpsp3_editBox_combatTextSP3_critEndScale:SetNumber(UnitXP_SP3_Addon["combatTextSP3_critEndScale"]);
     else
         UnitXP_SP3_combatTextSP3("disable");
         xpsp3_checkButton_combatTextSP3:SetChecked(false);
@@ -554,6 +599,10 @@ local function UnitXP_SP3_reloadConfig()
         xpsp3_fontString_combatTextSP3_fontSize:Hide();
         xpsp3_fontString_combatTextSP3_nameplateHeight:Hide();
         xpsp3_fontString_combatTextSP3_fontName:Hide();
+        xpsp3_editBox_combatTextSP3_critPeakScale:Hide();
+        xpsp3_editBox_combatTextSP3_critEndScale:Hide();
+        xpsp3_fontString_combatTextSP3_critPeakScale:Hide();
+        xpsp3_fontString_combatTextSP3_critEndScale:Hide();
     end
 
     if UnitXP_SP3_Addon["hideEXPtext"] then
@@ -664,6 +713,8 @@ function UnitXP_SP3_UI_OnClick(widget)
     xpsp3_editBox_combatTextSP3_fontSize:ClearFocus();
     xpsp3_editBox_combatTextSP3_nameplateHeight:ClearFocus();
     xpsp3_editBox_combatTextSP3_fontName:ClearFocus();
+    xpsp3_editBox_combatTextSP3_critPeakScale:ClearFocus();
+    xpsp3_editBox_combatTextSP3_critEndScale:ClearFocus();
 
     skipUpdateMessage = false;
 
@@ -683,6 +734,12 @@ function UnitXP_SP3_UI_OnClick(widget)
         end
         if string.find(widget:GetName(), "_combatTextSP3_fontName") then
             UnitXP_SP3_combatTextSP3_fontName(widget:GetText());
+        end
+        if string.find(widget:GetName(), "_combatTextSP3_critPeakScale") then
+            widget:SetNumber(UnitXP_SP3_combatTextSP3_critPeakScale(widget:GetNumber()));
+        end
+        if string.find(widget:GetName(), "_combatTextSP3_critEndScale") then
+            widget:SetNumber(UnitXP_SP3_combatTextSP3_critEndScale(widget:GetNumber()));
         end
     end
 
@@ -940,6 +997,13 @@ function UnitXP_SP3_OnEvent(event)
             UnitXP_SP3_Addon["notify_playSystemDefaultSound"]["UPDATE_BATTLEFIELD_STATUS"] = false;
             UnitXP_SP3_Addon["notify_playSystemDefaultSound"]["PARTY_MEMBERS_CHANGED"] = false;
             UnitXP_SP3_Addon["notify_playSystemDefaultSound"]["CHAT_MSG_ADDON"] = false; -- For LFT
+        end
+        -- Added after dataVersion 34; filled in without resetting existing settings
+        if UnitXP_SP3_Addon["combatTextSP3_critPeakScale"] == nil then
+            UnitXP_SP3_Addon["combatTextSP3_critPeakScale"] = 250;
+        end
+        if UnitXP_SP3_Addon["combatTextSP3_critEndScale"] == nil then
+            UnitXP_SP3_Addon["combatTextSP3_critEndScale"] = 130;
         end
         if UnitXP_SP3_Icon == nil then
             UnitXP_SP3_Icon = {
