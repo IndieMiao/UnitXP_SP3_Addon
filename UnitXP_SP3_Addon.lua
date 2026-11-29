@@ -338,6 +338,10 @@ local function UnitXP_SP3_combatTextSP3_critEndScale(percent)
     return UnitXP_SP3_combatTextSP3_critScale("setCritEndScale", "combatTextSP3_critEndScale", percent, 130);
 end
 
+local function UnitXP_SP3_combatTextSP3_critPopUpTime(ms)
+    return UnitXP_SP3_combatTextSP3_critScale("setCritPopUpTime", "combatTextSP3_critPopUpTime", ms, 70);
+end
+
 local function UnitXP_SP3_setPrioritizeTargetNameplate(enable)
     local test, result = pcall(UnitXP, "prioritizeTargetNameplate", enable);
 
@@ -575,6 +579,8 @@ local function UnitXP_SP3_reloadConfig()
         xpsp3_editBox_combatTextSP3_critEndScale:Show();
         xpsp3_fontString_combatTextSP3_critPeakScale:Show();
         xpsp3_fontString_combatTextSP3_critEndScale:Show();
+        xpsp3_editBox_combatTextSP3_critPopUpTime:Show();
+        xpsp3_fontString_combatTextSP3_critPopUpTime:Show();
 
         UnitXP_SP3_combatTextSP3_fontSize(UnitXP_SP3_Addon["combatTextSP3_fontSize"]);
         xpsp3_editBox_combatTextSP3_fontSize:SetNumber(UnitXP_SP3_Addon["combatTextSP3_fontSize"]);
@@ -590,6 +596,9 @@ local function UnitXP_SP3_reloadConfig()
 
         UnitXP_SP3_combatTextSP3_critEndScale(UnitXP_SP3_Addon["combatTextSP3_critEndScale"]);
         xpsp3_editBox_combatTextSP3_critEndScale:SetNumber(UnitXP_SP3_Addon["combatTextSP3_critEndScale"]);
+
+        UnitXP_SP3_combatTextSP3_critPopUpTime(UnitXP_SP3_Addon["combatTextSP3_critPopUpTime"]);
+        xpsp3_editBox_combatTextSP3_critPopUpTime:SetNumber(UnitXP_SP3_Addon["combatTextSP3_critPopUpTime"]);
     else
         UnitXP_SP3_combatTextSP3("disable");
         xpsp3_checkButton_combatTextSP3:SetChecked(false);
@@ -603,6 +612,8 @@ local function UnitXP_SP3_reloadConfig()
         xpsp3_editBox_combatTextSP3_critEndScale:Hide();
         xpsp3_fontString_combatTextSP3_critPeakScale:Hide();
         xpsp3_fontString_combatTextSP3_critEndScale:Hide();
+        xpsp3_editBox_combatTextSP3_critPopUpTime:Hide();
+        xpsp3_fontString_combatTextSP3_critPopUpTime:Hide();
     end
 
     if UnitXP_SP3_Addon["hideEXPtext"] then
@@ -715,6 +726,7 @@ function UnitXP_SP3_UI_OnClick(widget)
     xpsp3_editBox_combatTextSP3_fontName:ClearFocus();
     xpsp3_editBox_combatTextSP3_critPeakScale:ClearFocus();
     xpsp3_editBox_combatTextSP3_critEndScale:ClearFocus();
+    xpsp3_editBox_combatTextSP3_critPopUpTime:ClearFocus();
 
     skipUpdateMessage = false;
 
@@ -740,6 +752,9 @@ function UnitXP_SP3_UI_OnClick(widget)
         end
         if string.find(widget:GetName(), "_combatTextSP3_critEndScale") then
             widget:SetNumber(UnitXP_SP3_combatTextSP3_critEndScale(widget:GetNumber()));
+        end
+        if string.find(widget:GetName(), "_combatTextSP3_critPopUpTime") then
+            widget:SetNumber(UnitXP_SP3_combatTextSP3_critPopUpTime(widget:GetNumber()));
         end
     end
 
@@ -1004,6 +1019,9 @@ function UnitXP_SP3_OnEvent(event)
         end
         if UnitXP_SP3_Addon["combatTextSP3_critEndScale"] == nil then
             UnitXP_SP3_Addon["combatTextSP3_critEndScale"] = 130;
+        end
+        if UnitXP_SP3_Addon["combatTextSP3_critPopUpTime"] == nil then
+            UnitXP_SP3_Addon["combatTextSP3_critPopUpTime"] = 70;
         end
         if UnitXP_SP3_Icon == nil then
             UnitXP_SP3_Icon = {
